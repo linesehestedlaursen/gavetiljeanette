@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <title>Detaljer om analsextur i luftballon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      transition: opacity 1s ease;
+    }
+
+    /* PRANK screen */
+    #prankScreen { z-index: 2; }
+
+    .prank-text {
+      font-family: "Comic Sans MS", "Comic Sans", cursive;
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      animation: rainbow 1.2s linear infinite, pop 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes rainbow {
+      0% { color: #ff0040; }
+      16% { color: #ff7b00; }
+      32% { color: #ffee00; }
+      48% { color: #32ff00; }
+      64% { color: #00c3ff; }
+      80% { color: #7a00ff; }
+      100% { color: #ff00c8; }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.08); }
+    }
+
+    .fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Gift screen */
+    #giftScreen {
+      opacity: 0;
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+      z-index: 1;
+      padding-bottom: 4rem;
+    }
+
+    #giftScreen.fade-in { opacity: 1; }
+
+    .intro-text {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 800;
+      color: #333333;
+      text-transform: uppercase;
+    }
+
+    .ferry {
+      font-size: clamp(3rem, 10vw, 5rem);
+      opacity: 0;
+      transform: translateX(-120%);
+    }
+
+    .ferry.sail-in {
+      animation: sailIn 1.4s ease-out forwards;
+    }
+
+    @keyframes sailIn {
+      0% { transform: translateX(-120%); opacity: 0; }
+      60% { transform: translateX(10%); opacity: 1; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+
+    #osloText {
+      font-size: clamp(2.5rem, 7vw, 4rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(10px);
+      color: #1a1a1a;
+    }
+
+    #osloText.show {
+      animation: fadeUp 1s ease-out forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Confetti squares */
+    .confetti {
+      position: absolute;
+      top: -10px;
+      width: 10px;
+      height: 10px;
+      opacity: 0.9;
+      animation: fall linear forwards;
+    }
+
+    /* Emoji-style confetti (flags) */
+    .emoji-confetti {
+      position: absolute;
+      top: -10px;
+      font-size: 2rem;
+      animation: fallEmoji linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fallEmoji {
+      to {
+        transform: translateY(110vh) rotate(20deg);
+        opacity: 1;
+      }
+    }
+
+    /* "Med os" sektion */
+    .with-us {
+      margin-top: 2.5rem;
+      display: none; /* important: hidden until JS shows it */
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .with-us.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .with-us-text {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #222222;
+    }
+
+    .arrow {
+      font-size: 2rem;
+      animation: bounce 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(6px); }
+    }
+
+    .with-us-image {
+      margin-top: 0.4rem;
+      max-width: min(80vw, 420px);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+    }
+
+    /* Preview + slideshow */
+    .preview-section {
+      margin-top: 3rem;
+      display: none; /* important: hidden until JS shows it */
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .preview-section.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .preview-title {
+      font-size: 1.4rem;
+      font-weight: 500;
+      color: #333333;
+    }
+
+    .slideshow {
+      position: relative;
+      width: min(90vw, 480px);
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.18);
+      background: #f5f5f5;
+    }
+
+    .slideshow img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .slideshow img.active {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skjult lyd -->
+  <audio id="tadaaSound">
+    <source src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg" type="audio/ogg">
+    <source src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- PRANK-screen -->
+  <div id="prankScreen" class="screen">
+    <div class="prank-text">PRANK!!!</div>
+  </div>
+
+  <!-- Gave-screen -->
+  <div id="giftScreen" class="screen">
+    <div class="intro-text">DU SKAL EN TUR TIL....</div>
+    <div class="ferry" id="ferry">🚢 🇳🇴 🌊</div>
+    <div id="osloText">OSLO</div>
+
+    <!-- "Med os" + billede -->
+    <div id="withUsSection" class="with-us">
+      <div class="with-us-text">med os</div>
+      <div class="arrow">⬇️</div>
+      <img
+        src="https://i.ibb.co/4nGM1dWX/IMG-1733.jpg"
+        alt="Os der skal til Oslo"
+        class="with-us-image"
+      />
+    </div>
+
+    <!-- Preview-tekst + slideshow -->
+    <div id="previewSection" class="preview-section">
+      <div class="preview-title">Vil du se hvad du har i vente...?</div>
+
+      <div class="slideshow">
+        <img src="https://i.ibb.co/kggKcRKv/Gemini-Generated-Image-kz3unqkz3unqkz3u.png" alt="Oslo 1" />
+        <img src="https://i.ibb.co/wZBsnjmF/O.png" alt="Oslo 2" />
+        <img src="https://i.ibb.co/NdG2HY4C/Gemini-Generated-Image-w1vt5ow1vt5ow1vt.png" alt="Oslo 3" />
+        <img src="https://i.ibb.co/5x4L2RCx/Gemini-Generated-Image-ph44bhph44bhph44.png" alt="Oslo 4" />
+        <img src="https://i.ibb.co/Z6hsZVBN/Gemini-Generated-Image-guomilguomilguom.png" alt="Oslo 5" />
+        <img src="https://i.ibb.co/mCQBZgw7/Gemini-Generated-Image-7zap7t7zap7t7zap.png" alt="Oslo 6" />
+        <img src="https://i.ibb.co/xK7hwZKK/Gemini-Generated-Image-d4uma0d4uma0d4um.png" alt="Oslo 7" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const prankScreen = document.getElementById("prankScreen");
+      const giftScreen = document.getElementById("giftScreen");
+      const ferry = document.getElementById("ferry");
+      const osloText = document.getElementById("osloText");
+      const tadaa = document.getElementById("tadaaSound");
+      const withUsSection = document.getElementById("withUsSection");
+      const previewSection = document.getElementById("previewSection");
+      const slides = document.querySelectorAll(".slideshow img");
+
+      // 1) PRANK i 5 sekunder
+      setTimeout(() => {
+        prankScreen.classList.add("fade-out");
+
+        setTimeout(() => {
+          prankScreen.style.display = "none";
+          giftScreen.style.display = "flex";
+
+          // 2) Gift-screen fader ind
+          requestAnimationFrame(() => {
+            giftScreen.classList.add("fade-in");
+          });
+
+          // 3) Færgen sejler ind
+          setTimeout(() => {
+            ferry.classList.add("sail-in");
+          }, 1000);
+
+          // 4) OSLO + lyd + konfetti
+          setTimeout(() => {
+            osloText.classList.add("show");
+            if (tadaa && tadaa.play) {
+              tadaa.play().catch(() => {});
+            }
+            launchConfetti();
+
+            // 5) "med os" + pil + billede
+            setTimeout(() => {
+              withUsSection.style.display = "flex";
+              requestAnimationFrame(() => {
+                withUsSection.classList.add("show");
+              });
+            }, 1200);
+
+            // 6) "Vil du se hvad du har i vente?" + slideshow
+            setTimeout(() => {
+              previewSection.style.display = "flex";
+              requestAnimationFrame(() => {
+                previewSection.classList.add("show");
+              });
+              startSlideshow();
+            }, 2600);
+
+          }, 2600);
+
+        }, 1000);
+      }, 5000);
+
+      function startSlideshow() {
+        if (!slides.length) return;
+        let currentSlide = 0;
+        slides[currentSlide].classList.add("active");
+
+        setInterval(() => {
+          slides[currentSlide].classList.remove("active");
+          currentSlide = (currentSlide + 1) % slides.length;
+          slides[currentSlide].classList.add("active");
+        }, 4000); // 4 sekunder pr. billede
+      }
+
+      function launchConfetti() {
+        const colors = ["#ff0040", "#ff7b00", "#ffee00", "#32ff00", "#00c3ff", "#7a00ff", "#ff00c8"];
+        const emojiFlags = ["🇩🇰", "🇳🇴"];
+
+        for (let i = 0; i < 100; i++) {
+          if (Math.random() < 0.25) {
+            // Flag-konfetti
+            let emo = document.createElement("div");
+            emo.classList.add("emoji-confetti");
+            emo.textContent = emojiFlags[Math.floor(Math.random() * emojiFlags.length)];
+            emo.style.left = Math.random() * 100 + "vw";
+            emo.style.animationDuration = 2 + Math.random() * 3 + "s";
+            document.body.appendChild(emo);
+            setTimeout(() => emo.remove(), 6000);
+          } else {
+            // Farvet firkant-konfetti
+            let conf = document.createElement("div");
+            conf.classList.add("confetti");
+            conf.style.left = Math.random() * 100 + "vw";
+            conf.style.animationDuration = 2 + Math.random() * 3 + "s";
+            conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            document.body.appendChild(conf);
+            setTimeout(() => conf.remove(), 6000);
+          }
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>
